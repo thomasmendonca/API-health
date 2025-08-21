@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Avaliação de Risco Cardíaco</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: auto; padding: 20px; }
+    h1 { text-align: center; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select { width: 100%; padding: 6px; margin-top: 5px; }
+    button { margin-top: 15px; padding: 10px 15px; font-size: 16px; cursor: pointer; }
+    #result { margin-top: 20px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Avaliação de Risco Cardíaco ❤️</h1>
+
+  <form id="predictForm">
+    <label>Idade:</label>
+    <input type="number" id="age" required>
+
+    <label>Sexo:</label>
+    <select id="sex" required>
+      <option value="1">Masculino</option>
+      <option value="0">Feminino</option>
+    </select>
+
+    <label>Tipo de dor no peito:</label>
+    <select id="cp" required>
+      <option value="0">Dor típica de angina</option>
+      <option value="1">Dor atípica de angina</option>
+      <option value="2">Dor não-anginosa</option>
+      <option value="3">Assintomático</option>
+    </select>
+
+    <label>Pressão arterial em repouso (mmHg):</label>
+    <input type="number" id="trestbps" required>
+
+    <label>Colesterol sérico (mg/dl):</label>
+    <input type="number" id="chol" required>
+
+    <label>Glicemia em jejum &gt; 120 mg/dl:</label>
+    <select id="fbs" required>
+      <option value="1">Sim</option>
+      <option value="0">Não</option>
+    </select>
+
+    <label>Resultado do eletrocardiograma em repouso:</label>
+    <select id="restecg" required>
+      <option value="0">Normal</option>
+      <option value="1">Anormalidade de ST-T</option>
+      <option value="2">Hipertrofia ventricular esquerda</option>
+    </select>
+
+    <label>Frequência cardíaca máxima atingida:</label>
+    <input type="number" id="thalach" required>
+
+    <label>Angina induzida por exercício:</label>
+    <select id="exang" required>
+      <option value="1">Sim</option>
+      <option value="0">Não</option>
+    </select>
+
+    <label>Depressão do segmento ST (oldpeak):</label>
+    <input type="number" step="0.1" id="oldpeak" required>
+
+    <label>Inclinação do segmento ST no esforço máximo:</label>
+    <select id="slope" required>
+      <option value="0">Descendente</option>
+      <option value="1">Plano</option>
+      <option value="2">Ascendente</option>
+    </select>
+
+    <label>Vasos principais visíveis na fluoroscopia:</label>
+    <select id="ca" required>
+      <option value="0">0 vasos</option>
+      <option value="1">1 vaso</option>
+      <option value="2">2 vasos</option>
+      <option value="3">3 vasos</option>
+    </select>
+
+    <label>Talassemia:</label>
+    <select id="thal" required>
+      <option value="0">Normal</option>
+      <option value="1">Defeito fixo</option>
+      <option value="2">Defeito reversível</option>
+    </select>
+
+    <button type="button" id="predictBtn">Prever risco</button>
+    <button type="button" id="newEvalBtn" style="display:none;">Fazer nova avaliação</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    document.getElementById("predictBtn").addEventListener("click", async () => {
+      const payload = {
+        age: parseInt(document.getElementById("age").value),
+        sex: parseInt(document.getElementById("sex").value),
+        cp: parseInt(document.getElementById("cp").value),
+        trestbps: parseFloat(document.getElementById("trestbps").value),
+        chol: parseFloat(document.getElementById("chol").value),
+        fbs: parseInt(document.getElementById("fbs").value),
+        restecg: parseInt(document.getElementById("restecg").value),
+        thalach: parseFloat(document.getElementById("thalach").value),
+        exang: parseInt(document.getElementById("exang").value),
+        oldpeak: parseFloat(document.getElementById("oldpeak").value),
+        slope: parseInt(document.getElementById("slope").value),
+        ca: parseInt(document.getElementById("ca").value),
+        thal: parseInt(document.getElementById("thal").value)
+      };
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        document.getElementById("result").innerHTML = `
+          <h3>Resultado:</h3>
+          <p><b>${data.label === 1 ? "⚠️ Risco de infarto" : "✅ Sem risco"}</b></p>
+          <p>Probabilidade estimada: ${(data.proba * 100).toFixed(1)}%</p>
+        `;
+
+        // Esconde botão de prever e mostra nova avaliação
+        document.getElementById("predictBtn").style.display = "none";
+        document.getElementById("newEvalBtn").style.display = "inline-block";
+
+      } catch (err) {
+        alert("Erro ao conectar com a API.");
+        console.error(err);
+      }
+    });
+
+    document.getElementById("newEvalBtn").addEventListener("click", () => {
+      location.reload();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Histórico de Predições</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { color: #333; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+    th { background-color: #f4f4f4; }
+  </style>
+</head>
+<body>
+  <h1>📋 Histórico de Predições</h1>
+  <table id="predictionsTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Data</th>
+        <th>Idade</th>
+        <th>Sexo</th>
+        <th>Colesterol</th>
+        <th>Pressão</th>
+        <th>Resultado</th>
+        <th>Probabilidade</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function fetchPredictions() {
+      try {
+        const response = await fetch("http://127.0.0.1:8000/predictions/");
+        const data = await response.json();
+
+        const tbody = document.querySelector("#predictionsTable tbody");
+        tbody.innerHTML = ""; // limpa antes de renderizar
+
+        data.forEach(pred => {
+          const row = document.createElement("tr");
+
+          row.innerHTML = `
+            <td>${pred.id}</td>
+            <td>${new Date(pred.created_at).toLocaleString("pt-BR")}</td>
+            <td>${pred.age}</td>
+            <td>${pred.sex === 1 ? "Masculino" : "Feminino"}</td>
+            <td>${pred.chol}</td>
+            <td>${pred.trestbps}</td>
+            <td>${pred.label === 1 ? "⚠️ Risco" : "✅ Sem risco"}</td>
+            <td>${(pred.proba * 100).toFixed(1)}%</td>
+          `;
+
+          tbody.appendChild(row);
+        });
+
+      } catch (error) {
+        console.error("Erro ao buscar predições:", error);
+      }
+    }
+
+    fetchPredictions();
+  </script>
+</body>
+</html>
